@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Quiz HTML CSS PHP</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background:
+    radial-gradient(circle at top left,#7dd3fc 0%,transparent 30%),
+    radial-gradient(circle at bottom right,#38bdf8 0%,transparent 30%),
+    linear-gradient(135deg,#0f172a,#111827,#1e293b);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+    color:white;
+}
+
+body::before,
+body::after{
+    content:"";
+    position:fixed;
+    width:300px;
+    height:300px;
+    border-radius:50%;
+    filter:blur(80px);
+    z-index:-1;
+}
+
+body::before{
+    background:#38bdf8;
+    top:-100px;
+    left:-100px;
+}
+
+body::after{
+    background:#7c3aed;
+    bottom:-100px;
+    right:-100px;
+}
+
+.container{
+    width:100%;
+    max-width:950px;
+    background:rgba(255,255,255,0.08);
+    border-radius:30px;
+    padding:35px;
+    border:1px solid rgba(255,255,255,0.1);
+    box-shadow:0 10px 40px rgba(0,0,0,0.4);
+}
+
+h1{
+    text-align:center;
+    margin-bottom:30px;
+    font-size:36px;
+    background:linear-gradient(to right,#7dd3fc,#7c3aed);
+    background-clip:text;
+    -webkit-background-clip:text;
+    color:transparent;
+}
+
+.top{
+    display:flex;
+    gap:15px;
+    margin-bottom:30px;
+    flex-wrap:wrap;
+    align-items:center;
+}
+
+.box{
+    flex:1;
+    min-width:180px;
+    background:rgba(255,255,255,0.08);
+    padding:18px;
+    border-radius:20px;
+    text-align:center;
+}
+
+.box span{
+    display:block;
+    margin-top:5px;
+    font-size:24px;
+    font-weight:bold;
+}
+
+#question{
+    font-size:25px;
+    margin-bottom:25px;
+    line-height:1.5;
+}
+
+.answers{
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+}
+
+.answers button{
+    padding:18px;
+    border:none;
+    border-radius:18px;
+    background:rgba(255,255,255,0.08);
+    color:white;
+    text-align:left;
+    cursor:pointer;
+    transition:0.3s;
+    font-size:16px;
+}
+
+.answers button:hover{
+    background:linear-gradient(135deg,#38bdf8,#7c3aed);
+    transform:translateY(-2px);
+}
+
+.selected{
+    background:linear-gradient(135deg,#38bdf8,#7c3aed)!important;
+}
+
+#nextBtn{
+    width:100%;
+    margin-top:25px;
+    padding:16px;
+    border:none;
+    border-radius:18px;
+    background:linear-gradient(135deg,#0ea5e9,#7c3aed);
+    color:white;
+    font-size:17px;
+    cursor:pointer;
+}
+
+.hidden{
+    display:none;
+}
+
+#result{
+    text-align:center;
+}
+
+#result p{
+    margin:15px 0;
+    font-size:20px;
+}
+
+.result-buttons{
+    display:flex;
+    justify-content:center;
+    gap:15px;
+    margin-top:20px;
+    flex-wrap:wrap;
+}
+
+.restart-btn{
+    padding:15px 25px;
+    border:none;
+    border-radius:15px;
+    background:linear-gradient(135deg,#38bdf8,#7c3aed);
+    color:white;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.restart-btn:hover{
+    transform:translateY(-2px);
+}
+
+.logout-result-btn{
+    padding:15px 25px;
+    border:none;
+    border-radius:15px;
+    background:linear-gradient(135deg,#ef4444,#dc2626);
+    color:white;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.logout-result-btn:hover{
+    transform:translateY(-2px);
+    opacity:0.9;
+}
+
+@media(max-width:600px){
+
+    .container{
+        padding:25px;
+    }
+
+    h1{
+        font-size:28px;
+    }
+
+    #question{
+        font-size:20px;
+    }
+
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>✨ Quiz HTML CSS PHP ✨</h1>
+
+    <div class="top">
+
+        <div class="box">
+            ⏰ Waktu
+            <span id="time">30:00</span>
+        </div>
+
+        <div class="box">
+            ⭐ Skor
+            <span id="score">0</span>
+        </div>
+
+        <div class="box">
+            👤 Player
+            <span id="playerName"></span>
+        </div>
+
+        <div class="box">
+            🏫 Kelas
+            <span id="playerClass"></span>
+        </div>
+
+    </div>
+
+    <div id="quizBox">
+
+        <h2 id="question"></h2>
+
+        <div id="answers" class="answers"></div>
+
+        <button id="nextBtn">
+            Soal Berikutnya ➜
+        </button>
+
+    </div>
+
+    <div id="result" class="hidden">
+
+        <h2>🎉 Quiz Selesai 🎉</h2>
+
+        <p>🏆 Skor Akhir : <span id="finalScore"></span></p>
+
+        <p>✅ Jawaban Benar : <span id="correctCount"></span></p>
+
+        <p>❌ Jawaban Salah : <span id="wrongCount"></span></p>
+
+        <div class="result-buttons">
+
+            <button class="restart-btn" onclick="location.reload()">
+                🔄 Ulangi Quiz
+            </button>
+
+            <button id="logoutBtn" class="logout-result-btn">
+                🚪 Logout
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+/* LOGIN PLAYER */
+
+const player = localStorage.getItem("playerName");
+const kelas = localStorage.getItem("playerClass");
+
+if(player == null || kelas == null){
+
+    window.location.href = "index.html";
+
+}
+
+document.getElementById("playerName").innerHTML = player;
+document.getElementById("playerClass").innerHTML = kelas;
+
+/* LOGOUT */
+
+document.getElementById("logoutBtn").addEventListener("click",()=>{
+
+    const konfirmasi = confirm("Yakin ingin logout?");
+
+    if(konfirmasi){
+
+        localStorage.removeItem("playerName");
+        localStorage.removeItem("playerClass");
+
+        window.location.href = "index.html";
+
+    }
+
+});
+
+/* DATA SOAL */
+
+const questions = [
+
+{
+question:"1. Tag HTML yang digunakan untuk membuat form adalah?",
+answers:{
+a:"&lt;table&gt;",
+b:"&lt;form&gt;",
+c:"&lt;input&gt;",
+d:"&lt;section&gt;",
+e:"&lt;textarea&gt;"
+},
+correct:"b"
+},
+
+{
+question:"2. Atribut HTML untuk membuka link di tab baru adalah?",
+answers:{
+a:"target='_blank'",
+b:"href='_blank'",
+c:"new='tab'",
+d:"tab='new'",
+e:"blank='true'"
+},
+correct:"a"
+},
+
+{
+question:"3. Tag HTML yang digunakan untuk membuat heading terbesar adalah?",
+answers:{
+a:"&lt;head&gt;",
+b:"&lt;heading&gt;",
+c:"&lt;h6&gt;",
+d:"&lt;h1&gt;",
+e:"&lt;title&gt;"
+},
+correct:"d"
+},
+
+{
+question:"4. Properti CSS untuk membuat elemen transparan adalah?",
+answers:{
+a:"visibility",
+b:"display",
+c:"opacity",
+d:"transparent-color",
+e:"alpha"
+},
+correct:"c"
+},
+
+{
+question:"5. Properti CSS untuk mengatur jarak luar elemen adalah?",
+answers:{
+a:"padding",
+b:"spacing",
+c:"margin",
+d:"gap",
+e:"border"
+},
+correct:"c"
+},
+
+{
+question:"6. Selector CSS yang benar untuk memilih id adalah?",
+answers:{
+a:".container",
+b:"#container",
+c:"container",
+d:"*container",
+e:"@container"
+},
+correct:"b"
+},
+
+{
+question:"7. Fungsi position: fixed; pada CSS adalah?",
+answers:{
+a:"Membuat elemen hilang",
+b:"Membuat elemen tetap saat halaman di-scroll",
+c:"Membuat elemen transparan",
+d:"Mengubah ukuran elemen",
+e:"Membuat elemen rata tengah"
+},
+correct:"b"
+},
+
+{
+question:"8. Tag HTML untuk membuat list tidak berurutan adalah?",
+answers:{
+a:"&lt;ol&gt;",
+b:"&lt;li&gt;",
+c:"&lt;ul&gt;",
+d:"&lt;list&gt;",
+e:"&lt;dl&gt;"
+},
+correct:"c"
+},
+
+{
+question:"9. Fungsi echo pada PHP adalah?",
+answers:{
+a:"Menghapus data",
+b:"Menyimpan data",
+c:"Menampilkan output",
+d:"Menghubungkan database",
+e:"Menghitung angka"
+},
+correct:"c"
+},
+
+{
+question:"10. Operator PHP untuk penggabungan string adalah?",
+answers:{
+a:"+",
+b:"&",
+c:".",
+d:"&&",
+e:"::"
+},
+correct:"c"
+},
+
+{
+question:"11. Method form yang data inputnya terlihat di URL adalah?",
+answers:{
+a:"POST",
+b:"GET",
+c:"SEND",
+d:"INPUT",
+e:"DATA"
+},
+correct:"b"
+},
+
+{
+question:"12. Properti CSS untuk mengubah jenis font adalah?",
+answers:{
+a:"font-type",
+b:"font-family",
+c:"text-style",
+d:"font-size",
+e:"font-weight"
+},
+correct:"b"
+},
+
+{
+question:"13. Fungsi dari tag &lt;label&gt; pada HTML adalah?",
+answers:{
+a:"Memberikan label pada input",
+b:"Membuat paragraf",
+c:"Menampilkan gambar",
+d:"Membuat tabel",
+e:"Membuat garis"
+},
+correct:"a"
+},
+
+{
+question:"14. Operator perbandingan PHP untuk 'lebih besar sama dengan' adalah?",
+answers:{
+a:"=>",
+b:"=<",
+c:">=",
+d:"==",
+e:"!="
+},
+correct:"c"
+},
+
+{
+question:"15. Properti CSS untuk membuat bayangan teks adalah?",
+answers:{
+a:"box-shadow",
+b:"font-shadow",
+c:"shadow-text",
+d:"text-shadow",
+e:"text-style"
+},
+correct:"d"
+},
+
+{
+question:"16. Fungsi atribut action pada form adalah?",
+answers:{
+a:"Menentukan warna form",
+b:"Menentukan tujuan pengiriman data form",
+c:"Mengatur ukuran form",
+d:"Membuat animasi form",
+e:"Menghapus form"
+},
+correct:"b"
+},
+
+{
+question:"17. Tag HTML untuk membuat input password adalah?",
+answers:{
+a:"&lt;input type='text'&gt;",
+b:"&lt;password&gt;",
+c:"&lt;input type='password'&gt;",
+d:"&lt;secure&gt;",
+e:"&lt;hidden&gt;"
+},
+correct:"c"
+},
+
+{
+question:"18. Fungsi explode() pada PHP adalah?",
+answers:{
+a:"Menggabungkan string",
+b:"Memecah string menjadi array",
+c:"Menghapus array",
+d:"Mencetak array",
+e:"Mengurutkan data"
+},
+correct:"b"
+},
+
+{
+question:"19. Properti CSS untuk membuat animasi perpindahan halus adalah?",
+answers:{
+a:"animation",
+b:"transition",
+c:"transform",
+d:"translate",
+e:"effect"
+},
+correct:"b"
+},
+
+{
+question:"20. Tag HTML5 yang digunakan untuk bagian footer website adalah?",
+answers:{
+a:"&lt;bottom&gt;",
+b:"&lt;footer&gt;",
+c:"&lt;end&gt;",
+d:"&lt;section&gt;",
+e:"&lt;foot&gt;"
+},
+correct:"b"
+}
+
+];
+
+/* QUIZ */
+
+let currentQuestion = 0;
+let score = 0;
+let benar = 0;
+let salah = 0;
+let selectedAnswer = "";
+
+const questionEl = document.getElementById("question");
+const answersEl = document.getElementById("answers");
+const nextBtn = document.getElementById("nextBtn");
+const scoreEl = document.getElementById("score");
+
+function showQuestion(){
+
+    selectedAnswer = "";
+
+    const q = questions[currentQuestion];
+
+    questionEl.innerHTML = q.question;
+
+    answersEl.innerHTML = "";
+
+    for(let key in q.answers){
+
+        const btn = document.createElement("button");
+
+        btn.innerHTML = key.toUpperCase() + ". " + q.answers[key];
+
+        btn.onclick = ()=>selectAnswer(btn,key);
+
+        answersEl.appendChild(btn);
+
+    }
+
+}
+
+function selectAnswer(button,key){
+
+    selectedAnswer = key;
+
+    const buttons = answersEl.querySelectorAll("button");
+
+    buttons.forEach(btn=>{
+        btn.classList.remove("selected");
+    });
+
+    button.classList.add("selected");
+
+}
+
+nextBtn.addEventListener("click",()=>{
+
+    if(selectedAnswer == ""){
+
+        alert("Pilih jawaban terlebih dahulu!");
+        return;
+
+    }
+
+    const correct = questions[currentQuestion].correct;
+
+    if(selectedAnswer == correct){
+
+        score += 5;
+        benar++;
+
+    }else{
+
+        salah++;
+
+    }
+
+    scoreEl.innerHTML = score;
+
+    currentQuestion++;
+
+    if(currentQuestion < questions.length){
+
+        showQuestion();
+
+    }else{
+
+        endQuiz();
+
+    }
+
+});
+
+function endQuiz(){
+
+    document.getElementById("quizBox").classList.add("hidden");
+
+    document.getElementById("result").classList.remove("hidden");
+
+    document.getElementById("finalScore").innerHTML = score;
+
+    document.getElementById("correctCount").innerHTML = benar;
+
+    document.getElementById("wrongCount").innerHTML = salah;
+
+}
+
+/* TIMER */
+
+let timeLeft = 1800;
+
+function updateTimer(){
+
+    const minutes = Math.floor(timeLeft / 60);
+
+    const seconds = timeLeft % 60;
+
+    document.getElementById("time").innerHTML =
+    `${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+
+    if(timeLeft > 0){
+
+        timeLeft--;
+
+    }else{
+
+        endQuiz();
+
+    }
+
+}
+
+setInterval(updateTimer,1000);
+
+showQuestion();
+
+</script>
+
+</body>
+</html>
